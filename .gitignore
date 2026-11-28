@@ -1,0 +1,45 @@
+# --- Build do Arduino / arduino-cli ---
+build/
+*.bin
+*.elf
+*.hex
+*.map
+*.o
+*.a
+*.d
+
+# --- PlatformIO (caso alguém use) ---
+.pio/
+.pioenvs/
+.piolibdeps/
+
+# --- Segredos / credenciais (nunca versionar) ---
+secrets.h
+arduino_secrets.h
+.env
+
+# --- Editores / IDEs ---
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+
+# --- Sistema operacional ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Python (scripts de leitura da serial, se houver) ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# --- Logs e capturas da serial ---
+*.log
+logs/
+
+# --- Material do professor (repositório público) ---
+*Requisitos*AV3*.pdf
