@@ -56,8 +56,11 @@ mensagens da rede e as publica no **Adafruit IO** via **MQTT**.
 
 - **Nó comum (`no_mesh_espnow`):** lê o DHT11 a cada **10 s + 0–5 s aleatórios**,
   envia o JSON por broadcast, retransmite mensagens novas dos outros nós (com
-  atraso aleatório de 20–150 ms e TTL decrementado), responde **ACK** a quem
-  entregou a mensagem e reenvia a própria mensagem (até 2×) se não receber ACK.
+  atraso aleatório de 20–150 ms e TTL decrementado), responde **ACK** quando a
+  mensagem chega **direto do autor** (`ttl` 5) e reenvia a própria mensagem (até 2×)
+  se não receber ACK. Na **versão 2** do código (`ACK_SO_PRIMEIRO_SALTO 1`), as cópias
+  retransmitidas não são mais confirmadas: os repetidores não esperam ACK, então
+  isso só gerava tráfego (numa simulação com 20 nós, caiu de 256 para 21 ACKs por mensagem).
 - **Anti-eco:** cada nó guarda os pares `(id, cont)` vistos nos últimos 30 s e
   descarta repetições; o `ttl` (5 saltos) garante que nada circule para sempre.
   Pacotes fora do formato JSON (ex.: struct de outro código) são retransmitidos
@@ -70,7 +73,11 @@ mensagens da rede e as publica no **Adafruit IO** via **MQTT**.
 - **Gateway em duas placas:** o ESP-NOW exige canal fixo, mas ao conectar num
   roteador o ESP32 é obrigado a usar o canal dele. Por isso o ESP32 #1 fica só no
   ESP-NOW e repassa cada mensagem nova pela Serial2; o ESP32 #2 fica só no Wi-Fi e
-  publica no Adafruit IO.
+  publica no Adafruit IO. Na versão 2, o ESP32 #1 também manda cada mensagem pela USB
+  com o prefixo `GW>`, para um script no notebook (`gateway_usb_adafruit`, que não
+  veio no pacote da turma) publicar no lugar do ESP32 #2.
+- **Master da rede:** o ESP32 da Equipe 04 é o único com `MODO_GATEWAY 1`. Todas as
+  outras placas, incluindo as nossas, ficam com `MODO_GATEWAY 0`.
 - **Identificação:** `"<código da turma>-<número>"`, por exemplo `10-7`. O número
   é definido **junto com o professor** e conferido na lista da turma.
 
@@ -88,7 +95,7 @@ mensagens da rede e as publica no **Adafruit IO** via **MQTT**.
 {"tipo":"ack","id":"<quem confirma>","para":"<dono da msg>","cont":12}
 ```
 
-**Status** (só na Serial2, do ESP32 #1 para o #2 do gateway):
+**Status** (só na saída do gateway: Serial2 e USB com prefixo `GW>`):
 
 ```json
 {"tipo":"status","id":"10-7","online":0}
@@ -170,7 +177,7 @@ No topo de `no_mesh_espnow.ino`:
 ```cpp
 #define NODE_ID          "10-1"            // ID único da placa (PROVISÓRIO, ver abaixo)
 #define ID_CONFIGURADO   1                 // trava de segurança: 0 impede a compilação
-#define MODO_GATEWAY     0                 // 1 só no ESP32 #1 do gateway
+#define MODO_GATEWAY     0                 // 0 em todas as nossas placas (só o master usa 1)
 #define TEM_SENSOR       1                 // 0 se a placa não tiver DHT11 (só retransmite)
 #define MODO_TESTE_SERIAL 0                // 1 só para testar com uma placa (ver abaixo)
 #define CANAL_WIFI       1                 // NÃO mude: todos os nós no mesmo canal
@@ -204,7 +211,7 @@ O que for digitado no Monitor Serial é tratado como mensagem de um vizinho fals
 
 | Placa    | Código                 | Configuração                                           |
 |----------|------------------------|--------------------------------------------------------|
-| ESP32 #1 | `no_mesh_espnow`       | `MODO_GATEWAY 1` (e `TEM_SENSOR 0` se não tiver DHT11) |
+| ESP32 #1 (master) | `no_mesh_espnow` | `MODO_GATEWAY 1` (e `TEM_SENSOR 0` se não tiver DHT11) |
 | ESP32 #2 | `gateway_serial_mqtt`  | Credenciais em `secrets.h` (ver abaixo)                |
 
 1. Criar conta em [io.adafruit.com](https://io.adafruit.com) e copiar o usuário e
@@ -224,8 +231,8 @@ O que for digitado no Monitor Serial é tratado como mensagem de um vizinho fals
 2,5 s) e **10 feeds** — com 2 feeds por nó + 1 de status, **cabem só 4 nós** no
 painel.
 
-> ✅ O gateway e o dashboard da apresentação já foram montados por outra pessoa da
-> turma; esta seção fica como referência.
+> ✅ O master da rede é o ESP32 da Equipe 04, que também cuida do dashboard. Nenhuma
+> outra equipe precisa ativar o `MODO_GATEWAY`; esta seção fica como referência.
 
 Teste com uma placa só: gravar o `gateway_serial_mqtt`, abrir o Monitor Serial e
 colar `{"tipo":"dado","id":"10-7","cont":1,"temp":30.5,"umid":60.0,"ttl":5}`.
@@ -238,7 +245,8 @@ colar `{"tipo":"dado","id":"10-7","cont":1,"temp":30.5,"umid":60.0,"ttl":5}`.
 | `[RECEBIDO]`                  | Mensagem nova de outro nó, com MAC de quem entregou, RSSI e TTL   |
 | `[RETRANSMITIDO]`             | Repassou a mensagem com TTL − 1; LED pisca curto                  |
 | `[ECO]`                       | Cópia repetida descartada (anti-eco funcionando)                  |
-| `[ACK] ... confirmou`         | Um vizinho confirmou o recebimento                                |
+| `[ACK] ... confirmou`         | Um vizinho que recebeu direto confirmou o recebimento             |
+| `GW>{...}`                    | Só no master (`MODO_GATEWAY 1`): mensagem repassada ao gateway    |
 | `[ACK] Nenhum ACK ... reenvio`| Ninguém confirmou; reenvia até 2× (normal com a placa sozinha)    |
 | `[ALERTA] ... parou de responder` | Nó ficou mais de 45 s sem dados                               |
 | `[MONITOR] ... voltou a responder` | O nó voltou                                                  |
@@ -273,7 +281,7 @@ A IDE exige que cada `.ino` fique numa pasta com o mesmo nome — não renomeiem
 | Envio em intervalos regulares + aleatórios | `loop()` passo 3 (`INTERVALO_*`)            |
 | Retransmissão (mesh)                       | `tratarPacote()` + `agendarRetransmissao()` |
 | Bloqueio de duplicadas (anti-eco)          | `jaVista()` + `ttl`                         |
-| ACK para quem transmitiu                   | `enviarAck()` + reenvio no `loop()` passo 4 |
+| ACK para quem transmitiu                   | `enviarAck()` (só 1º salto) + reenvio no `loop()` passo 4 |
 | Evitar IDs duplicados                      | Alerta em `tratarPacote()` + LED            |
 | Detecção de nó que parou                   | `checarNosParados()` + tabela `REDE`        |
 | Economia de energia                        | `setCpuFrequencyMhz(80)` + `btStop()`       |
@@ -341,8 +349,8 @@ começam as perdas. Tirem foto de cada local.
 
 ## Créditos
 
-Firmware (`no_mesh_espnow` e `gateway_serial_mqtt`) escrito pela **Equipe 04 —
-Kassio Arruda e Leonardo Maia** e padronizado pela turma. A única alteração local é
+Firmware (`no_mesh_espnow` **versão 2** e `gateway_serial_mqtt`) escrito pela
+**Equipe 04 — Kassio Arruda e Leonardo Maia** e padronizado pela turma. A única alteração local é
 a leitura das credenciais do gateway a partir de `secrets.h`, além do `NODE_ID`
 provisório já preenchido no nó.
 

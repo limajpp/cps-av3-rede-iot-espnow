@@ -2,7 +2,7 @@
   =====================================================================
   AV3 - SISTEMAS CIBERFISICOS - REDE IoT COM ESP-NOW
   No da rede mesh (e, opcionalmente, gateway parte 1: ESP-NOW -> Serial)
-  Codigo compartilhado pela Equipe 04 (Kassio Arruda e Leonardo Maia)
+  Codigo compartilhado pela Equipe 04 (Kassio Arruda e Leonardo Maia) - versao 2
   =====================================================================
 
   O QUE ESTE NO FAZ
@@ -57,7 +57,9 @@
 #if !ID_CONFIGURADO
 #error "Troque o NODE_ID para o ID da sua equipe e mude ID_CONFIGURADO para 1 (linhas no topo do codigo)"
 #endif
-#define MODO_GATEWAY     0           // 1 = este ESP32 tambem e o gateway (saida Serial2)
+#define MODO_GATEWAY     0           // 1 = este ESP32 e o master/gateway: repassa cada mensagem nova
+                                     //     pela Serial2 (2o ESP32) e pela USB com o prefixo "GW>"
+                                     //     (lida pelo script gateway_usb_adafruit no notebook)
 #define TEM_SENSOR       1           // 0 = no sem DHT (so retransmite)
 #define MODO_TESTE_SERIAL 0          // 1 = aceita mensagens de teste digitadas no Monitor Serial
                                      //     (para testar com uma placa so; deixe 0 na apresentacao)
@@ -81,6 +83,7 @@
 // ACK
 #define ACK_TIMEOUT_MS       1500    // espera por ACK antes de reenviar
 #define MAX_REENVIOS         2
+#define ACK_SO_PRIMEIRO_SALTO 1      // 1 = ACK so para mensagens vindas direto do autor (versao 2)
 
 // Monitoramento
 #define TIMEOUT_NO_MS        (3UL * (INTERVALO_BASE_MS + INTERVALO_JITTER_MS))
@@ -274,6 +277,18 @@ void enviarAck(const uint8_t *macDestino, const char *dono, long cont) {
   esp_now_send(macDestino, (uint8_t *)ack, len);
 }
 
+// --- Saida do gateway ---
+// Cada mensagem nova vai em uma linha JSON pela Serial2 (para o 2o ESP32)
+// e pela USB com o prefixo "GW>" (para o script no notebook, que ignora
+// as outras linhas de diagnostico).
+#if MODO_GATEWAY
+void saidaGateway(const char *linha) {
+  Serial2.println(linha);
+  Serial.print("GW>");
+  Serial.println(linha);
+}
+#endif
+
 // --- Monitoramento ---
 NoRede *buscarNo(const char *id, bool criar) {
   for (int i = 0; i < TAM_NOS; i++) {
@@ -326,7 +341,9 @@ void checarNosParados() {
       Serial.printf("[ALERTA] No %s parou de responder (sem dados ha %lu s)\n",
                     nos[i].id, (agora - nos[i].ultimoVisto) / 1000);
 #if MODO_GATEWAY
-      Serial2.printf("{\"tipo\":\"status\",\"id\":\"%s\",\"online\":0}\n", nos[i].id);
+      char st[80];
+      snprintf(st, sizeof(st), "{\"tipo\":\"status\",\"id\":\"%s\",\"online\":0}", nos[i].id);
+      saidaGateway(st);
 #endif
     }
   }
@@ -375,7 +392,7 @@ void montarEEnviarProprios() {
   Serial.printf("[ENVIO] %s\n", ultimaMsg);
 
 #if MODO_GATEWAY
-  Serial2.println(ultimaMsg);   // o gateway tambem publica os proprios dados
+  saidaGateway(ultimaMsg);   // o gateway tambem publica os proprios dados
 #endif
 
   ultimoEnvioProprio = millis();
@@ -472,7 +489,13 @@ void tratarPacote(PacoteRecebido &p) {
 
   // ---- Confirma o recebimento para quem transmitiu (mesmo se repetida,
   //      assim quem reenviou para de reenviar) ----
-  enviarAck(p.mac, id, (long)cont);
+  // Versao otimizada (ACK_SO_PRIMEIRO_SALTO 1): so confirma quando a mensagem
+  // veio direto do autor (ttl cheio). Os repetidores nao esperam ACK, entao
+  // confirmar cada copia retransmitida so gerava trafego: na simulacao com
+  // 20 nos isso reduziu os ACKs de 256 para 21 por mensagem.
+  if (!ACK_SO_PRIMEIRO_SALTO || (int)ttl == TTL_INICIAL) {
+    enviarAck(p.mac, id, (long)cont);
+  }
 
   // ---- Anti-eco ----
   if (jaVista(id, (long)cont)) {
@@ -487,7 +510,7 @@ void tratarPacote(PacoteRecebido &p) {
   atualizarNo(id, (long)cont, temp, umid, p.rssi, (int)ttl, p.mac);
 
 #if MODO_GATEWAY
-  Serial2.println(json);  // repassa para o ESP32 MQTT
+  saidaGateway(json);  // repassa para o ESP32 MQTT e para o notebook (USB)
 #endif
 
   // ---- Retransmite com ttl - 1 ----
