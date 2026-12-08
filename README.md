@@ -172,7 +172,7 @@ No topo de `no_mesh_espnow.ino`:
 #define ID_CONFIGURADO   1                 // trava de segurança: 0 impede a compilação
 #define MODO_GATEWAY     0                 // 1 só no ESP32 #1 do gateway
 #define TEM_SENSOR       1                 // 0 se a placa não tiver DHT11 (só retransmite)
-#define MODO_TESTE_SERIAL 1                // 0 nos testes reais e na apresentação
+#define MODO_TESTE_SERIAL 0                // 1 só para testar com uma placa (ver abaixo)
 #define CANAL_WIFI       1                 // NÃO mude: todos os nós no mesmo canal
 ```
 
@@ -271,7 +271,7 @@ atualizada em 08/12/2026 a partir dos testes registrados no relatório.
 
 ### 0. Organização
 
-- [ ] Preencher a seção [Equipe](#equipe) (e a capa do relatório)
+- [x] Preencher a seção [Equipe](#equipe) e a capa do relatório
 - [ ] Adicionar todos como colaboradores do repositório
 - [ ] Anotar a data da demonstração em sala: `__/__/____`
 
@@ -280,7 +280,7 @@ atualizada em 08/12/2026 a partir dos testes registrados no relatório.
 - [x] 2 ESP32, 2 módulos **DHT11**, LEDs + resistores de 330 Ω, protoboards e cabos
 - [x] Circuito dos dois nós montado conforme [Ligação](#ligação)
 - [x] Foto da montagem com os componentes identificados (está no relatório)
-- [ ] Copiar fotos e prints do relatório para `docs/`
+- [x] Copiar fotos e prints do relatório para `docs/`
 - [x] Preencher a [tabela de nós](#tabela-de-nós) com os MACs
 - [ ] **Etiquetar cada placa** com o ID e o MAC
 - [ ] Power banks carregados para a demo
@@ -299,7 +299,7 @@ O código padronizado já implementa todos os requisitos de software do enunciad
       (`10-1` é o exemplo do próprio enunciado: risco alto de outra equipe usar o mesmo)
 - [ ] Trocar o `NODE_ID` provisório (`10-1`/`10-2`) pelos definitivos e regravar
 - [x] Testar com uma placa só
-- [ ] Regravar **as duas** com `MODO_TESTE_SERIAL 0` (o 10-1 ainda estava com `1` nos testes)
+- [ ] Conferir que **as duas** placas estão gravadas com `MODO_TESTE_SERIAL 0` (já é o valor no repositório)
 
 | Requisito do enunciado                     | Onde está no código                        | Validado? |
 |--------------------------------------------|--------------------------------------------|-----------|
@@ -340,20 +340,21 @@ pessoa — **não precisamos de conta nem de `secrets.h`**.
 
 Antes da aula:
 
-- [ ] Nomes da equipe na capa
-- [ ] Link do repositório no lugar de `[inserir link]`
-- [ ] Seção 3: parágrafo sobre a **detecção de ID duplicado** (ID próprio chegando com
-      `ttl` 5 direto de outro MAC → `[ALERTA]` e LED piscando rápido) — hoje o texto não cita
-- [ ] Seção 3: citar o canal (`CANAL_WIFI 1`) e por que não há light/deep sleep (o nó precisa
-      ficar ouvindo para retransmitir)
+- [x] Nomes da equipe na capa
+- [x] Link do repositório no lugar de `[inserir link]`
+- [x] Seção 3: parágrafo sobre a **detecção de ID duplicado**
+- [x] Seção 3: canal (`CANAL_WIFI 1`) e por que não há light/deep sleep
+- [ ] Atualizar o sumário no Google Docs (clicar nele → ↻)
+- [ ] (Opcional) Figura 1 sem “(projeto da turma)”
 - [ ] Se os IDs mudarem: avisar que `10-1`/`10-2` foram provisórios nos testes iniciais
 
 Depois da aula:
 
 - [ ] Resultados: prints e um parágrafo sobre o **gateway/dashboard**, a **retransmissão
       com saltos ≥ 2** e o **alerta de ID duplicado**
-- [ ] Apagar “não foi testada nas duas placas desta equipe” e tirar “apenas dois nós” e
-      “ausência de teste do gateway” das limitações da conclusão
+- [ ] Apagar “não foi testada nas duas placas desta equipe” (3.3) e “o alcance em múltiplos
+      saltos não foi testado” (Análise); tirar “apenas dois nós” e “ausência de teste do
+      gateway” das limitações da conclusão
 - [ ] Atualizar o sumário (Ctrl+A, F9) e exportar
 
 ### 8. Apresentação
@@ -446,11 +447,10 @@ começam as perdas. Tirem foto de cada local.
 
 ## Equipe
 
-| Nome | GitHub | Responsabilidades |
-|------|--------|-------------------|
-|      |        |                   |
-|      |        |                   |
-|      |        |                   |
+| Nome                                 | GitHub     |
+|--------------------------------------|------------|
+| João Pedro Cavalcante Araripe e Lima | `limajpp`  |
+| Tiago Pascoal Vieira                 |            |
 
 ## Créditos
 

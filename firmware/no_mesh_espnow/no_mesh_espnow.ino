@@ -59,7 +59,7 @@
 #endif
 #define MODO_GATEWAY     0           // 1 = este ESP32 tambem e o gateway (saida Serial2)
 #define TEM_SENSOR       1           // 0 = no sem DHT (so retransmite)
-#define MODO_TESTE_SERIAL 1          // 1 = aceita mensagens de teste digitadas no Monitor Serial
+#define MODO_TESTE_SERIAL 0          // 1 = aceita mensagens de teste digitadas no Monitor Serial
                                      //     (para testar com uma placa so; deixe 0 na apresentacao)
 
 #define DHTPIN           4
