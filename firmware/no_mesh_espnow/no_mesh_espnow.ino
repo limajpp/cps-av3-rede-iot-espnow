@@ -9,7 +9,7 @@
   1. Le temperatura e umidade do DHT11.
   2. Envia os dados em JSON via ESP-NOW (broadcast), em intervalos
      regulares com um tempo ALEATORIO somado (evita colisoes).
-       {"tipo":"dado","id":"10-7","cont":12,"temp":25.0,"umid":60.0,"ttl":5}
+       {"tipo":"dado","id":"Equipe04","cont":12,"temp":25.0,"umid":60.0,"ttl":5}
   3. Retransmite as mensagens dos outros nos (rede mesh), com:
        - anti-eco: guarda (id + contador) das mensagens ja vistas e
          descarta repetidas;
@@ -52,7 +52,7 @@
 // CONFIGURACOES (mude aqui)
 // =====================================================================
 #define NODE_ID          "10-1"      // ID UNICO da sua placa: codigo da turma + numero (ex: "10-7")
-                                     // PROVISORIO: trocar pelo numero dado pelo professor
+                                     // [Repositorio da equipe] PROVISORIO: trocar pelo numero dado pelo professor
 #define ID_CONFIGURADO   1           // depois de trocar o NODE_ID acima, mude para 1
 #if !ID_CONFIGURADO
 #error "Troque o NODE_ID para o ID da sua equipe e mude ID_CONFIGURADO para 1 (linhas no topo do codigo)"
