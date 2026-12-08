@@ -7,16 +7,11 @@ lê **temperatura e umidade** de um sensor **DHT11** e envia essas leituras em
 retransmitindo o que recebe para aumentar o alcance. Um **gateway** coleta as
 mensagens da rede e as publica no **Adafruit IO** via **MQTT**.
 
-> 🤝 **Código padronizado da turma.** O firmware deste repositório é o código
-> compartilhado pela **Equipe 04 (Kassio Arruda e Leonardo Maia)** e adotado por
-> **todas as equipes**, para que no dia da apresentação as placas formem uma única
-> rede funcional, que também recebe os dados transmitidos pelo professor.
 > **Não alterem o protocolo** (nomes dos campos do JSON, canal, TTL): uma placa
 > com formato diferente continua sendo retransmitida, mas ninguém consegue ler os
 > dados dela.
 >
-> 📄 O PDF do enunciado e o guia de uso da turma **não** estão versionados
-> (repositório público). Este README é o nosso **painel de coordenação**: marquem os
+> 📄 O PDF do enunciado e o guia de uso **não** estão versionados. Este README é o nosso **painel de coordenação**: marquem os
 > checkboxes e coloquem o nome de quem está responsável.
 
 ---
@@ -143,7 +138,7 @@ ligam às do outro lado — esse erro causa `"temp":null`.
 
 1. Instalar a **Arduino IDE 2.x**.
 2. *Boards Manager* → instalar **esp32 by Espressif Systems**, versão **3.x**
-   (o código da turma foi compilado com a **3.3.12**; a 2.x não compila).
+   (o código foi compilado com a **3.3.12**; a 2.x não compila).
 3. *Library Manager* → instalar:
    - **DHT sensor library** (Adafruit), aceitando *Instalar tudo* (traz a
      **Adafruit Unified Sensor**);
@@ -176,10 +171,9 @@ No topo de `no_mesh_espnow.ino`:
 #define CANAL_WIFI       1                 // NÃO mude: todos os nós no mesmo canal
 ```
 
-No código da turma o ID vem como `TROQUE_ESTE_ID` com `ID_CONFIGURADO 0`, o que
-**impede a compilação de propósito**: duas placas com o mesmo ID atrapalham a rede
-da turma inteira. Neste repositório já deixamos **`10-1` como ID provisório**, só
-para o código compilar nos testes.
+Com `ID_CONFIGURADO 0` a compilação é **impedida de propósito** (`#error`): duas
+placas com o mesmo ID atrapalham a rede inteira. Neste repositório já deixamos
+**`10-1` como ID provisório**, com a trava em `1`, só para o código compilar nos testes.
 
 > ⚠️ **Troquem o `10-1` pelo número dado pelo professor antes do teste conjunto
 > com a turma e da apresentação**, e confiram na lista da turma que ninguém usa o
@@ -212,7 +206,6 @@ O que for digitado no Monitor Serial é tratado como mensagem de um vizinho fals
 2. Em `firmware/gateway_serial_mqtt/`, copiar `secrets.example.h` para
    **`secrets.h`** e preencher Wi-Fi e Adafruit IO. O `secrets.h` está no
    `.gitignore` — **nunca** coloquem a AIO Key no repositório nem no WhatsApp.
-   *(Essa separação é a única mudança no gateway em relação ao código da turma.)*
 3. Wi-Fi precisa ser **2,4 GHz e sem página de login** — o da universidade não
    serve; usem o roteador do celular.
 4. Os feeds são criados na primeira publicação: `<id>-temp`, `<id>-umid` (ex.:
@@ -290,9 +283,9 @@ atualizada em 08/12/2026 a partir dos testes registrados no relatório.
 - [x] Arduino IDE 2.3.11 + core ESP32 **3.x** + bibliotecas DHT
 - [x] Compilar e gravar o `no_mesh_espnow` nas duas placas
 
-### 3. Firmware (código da turma)
+### 3. Firmware
 
-O código padronizado já implementa todos os requisitos de software do enunciado,
+O código já implementa todos os requisitos de software do enunciado,
 **inclusive a detecção de ID duplicado** — não há código a escrever.
 
 - [ ] Receber o **número do nó** do professor e conferir na lista da turma que não se repete
@@ -333,7 +326,7 @@ pessoa — **não precisamos de conta nem de `secrets.h`**.
 ### 6. Integração com a turma
 
 - [ ] Confirmar a lista de IDs da turma (ninguém repetido)
-- [x] `CANAL_WIFI 1` e o formato de JSON da turma (código sem alterações)
+- [x] `CANAL_WIFI 1` e o formato de JSON da rede (protocolo sem alterações)
 - [ ] Teste conjunto com os nós das outras equipes (na aula)
 
 ### 7. Relatório
@@ -452,14 +445,6 @@ começam as perdas. Tirem foto de cada local.
 |      |        |                   |
 |      |        |                   |
 
-## Créditos
-
-Firmware (`no_mesh_espnow` e `gateway_serial_mqtt`) escrito pela **Equipe 04 —
-Kassio Arruda e Leonardo Maia** e padronizado pela turma. A única alteração local é
-a leitura das credenciais do gateway a partir de `secrets.h`, além do `NODE_ID`
-provisório já preenchido no nó.
-
 ## Licença
 
-Distribuído sob a licença MIT. Veja [`LICENSE`](LICENSE). O código da turma pertence
-aos seus autores; confirmem com eles antes de redistribuí-lo fora da disciplina.
+Distribuído sob a licença MIT. Veja [`LICENSE`](LICENSE).

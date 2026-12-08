@@ -15,8 +15,8 @@
   O que faz:
   - Le linhas JSON vindas do ESP32 #1 pela Serial2 (RX = GPIO 16).
   - Separa os dados por ID e publica no Adafruit IO:
-      feed "<id>-temp"  (ex: equipe04-temp)
-      feed "<id>-umid"  (ex: equipe04-umid)
+      feed "<id>-temp"  (ex: 10-7-temp)
+      feed "<id>-umid"  (ex: 10-7-umid)
       feed "rede-status" (avisos de no que parou de responder)
   - Respeita o limite do Adafruit IO gratuito (30 publicacoes por minuto):
     guarda so a leitura mais recente de cada no e publica uma por vez.
@@ -38,10 +38,9 @@
 // =====================================================================
 // CONFIGURACOES (preencha com os dados da equipe)
 // =====================================================================
-// [Repositorio da equipe] Wi-Fi e Adafruit IO ficam em secrets.h, que NAO
-// vai para o Git (repositorio publico). Copie secrets.example.h para
-// secrets.h nesta mesma pasta e preencha WLAN_SSID, WLAN_PASS,
-// AIO_USERNAME e AIO_KEY. Unica diferenca em relacao ao codigo da turma.
+// Wi-Fi e Adafruit IO ficam em secrets.h, que NAO vai para o Git.
+// Copie secrets.example.h para secrets.h nesta mesma pasta e preencha
+// WLAN_SSID, WLAN_PASS, AIO_USERNAME e AIO_KEY.
 #include "secrets.h"
 
 #define AIO_SERVER      "io.adafruit.com"
