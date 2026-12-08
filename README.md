@@ -31,7 +31,6 @@ mensagens da rede e as publica no **Adafruit IO** via **MQTT**.
 - [Gateway e Adafruit IO](#gateway-e-adafruit-io)
 - [O que aparece no Monitor Serial](#o-que-aparece-no-monitor-serial)
 - [Estrutura do repositório](#estrutura-do-repositório)
-- [TODO — o que falta fazer](#todo--o-que-falta-fazer)
 - [Requisitos do enunciado no código](#requisitos-do-enunciado-no-código)
 - [Tabela de nós](#tabela-de-nós)
 - [Testes de alcance (para o relatório)](#testes-de-alcance-para-o-relatório)
@@ -264,20 +263,6 @@ colar `{"tipo":"dado","id":"10-7","cont":1,"temp":30.5,"umid":60.0,"ttl":5}`.
 A IDE exige que cada `.ino` fique numa pasta com o mesmo nome — não renomeiem.
 
 ---
-
-## TODO — o que falta fazer
-
-### Relatório
-
-- [ ] Nos Resultados, incluir os prints da **retransmissão com saltos ≥ 2**, do
-      **dashboard** com os feeds dos nossos nós e do **alerta de ID duplicado**, com
-      legenda e um parágrafo para cada
-- [ ] Apagar “ela não foi testada nas duas placas desta equipe” (seção 3.3)
-- [ ] Apagar “o alcance em múltiplos saltos não foi testado, pois seria necessário um
-      terceiro nó” (Análise)
-- [ ] Na Conclusão, tirar “apenas dois nós” e “ausência de teste do gateway” das limitações
-- [ ] Atualizar o sumário e exportar o PDF
-- [ ] Colocar os prints novos em `docs/` e marcar estes itens
 
 ## Requisitos do enunciado no código
 
