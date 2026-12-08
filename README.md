@@ -32,6 +32,7 @@ mensagens da rede e as publica no **Adafruit IO** via **MQTT**.
 - [O que aparece no Monitor Serial](#o-que-aparece-no-monitor-serial)
 - [Estrutura do repositório](#estrutura-do-repositório)
 - [TODO — o que falta fazer](#todo--o-que-falta-fazer)
+- [Roteiro da demonstração](#roteiro-da-demonstração)
 - [Testes de alcance (para o relatório)](#testes-de-alcance-para-o-relatório)
 - [Critérios de avaliação](#critérios-de-avaliação)
 - [Dicas e problemas comuns](#dicas-e-problemas-comuns)
@@ -221,7 +222,10 @@ O que for digitado no Monitor Serial é tratado como mensagem de um vizinho fals
 
 **Limites da conta grátis:** 30 publicações/minuto (o gateway publica uma a cada
 2,5 s) e **10 feeds** — com 2 feeds por nó + 1 de status, **cabem só 4 nós** no
-painel. Combinem com a turma quem monta o gateway/painel da apresentação.
+painel.
+
+> ✅ O gateway e o dashboard da apresentação já foram montados por outra pessoa da
+> turma; esta seção fica como referência.
 
 Teste com uma placa só: gravar o `gateway_serial_mqtt`, abrir o Monitor Serial e
 colar `{"tipo":"dado","id":"10-7","cont":1,"temp":30.5,"umid":60.0,"ttl":5}`.
@@ -262,93 +266,133 @@ A IDE exige que cada `.ino` fique numa pasta com o mesmo nome — não renomeiem
 
 ## TODO — o que falta fazer
 
-Coloquem o nome de quem pegou cada item ao lado (ex.: `— @fulano`).
+Coloquem o nome de quem pegou cada item ao lado (ex.: `— @fulano`). Situação
+atualizada em 08/12/2026 a partir dos testes registrados no relatório.
 
 ### 0. Organização
 
-- [ ] Definir os integrantes do grupo e preencher a seção [Equipe](#equipe)
-- [ ] Dividir os itens abaixo entre os integrantes
+- [ ] Preencher a seção [Equipe](#equipe) (e a capa do relatório)
 - [ ] Adicionar todos como colaboradores do repositório
 - [ ] Anotar a data da demonstração em sala: `__/__/____`
 
 ### 1. Hardware
 
-- [ ] Conseguir os ESP32 (pelo menos **2**; +2 se formos montar o gateway)
-- [ ] Conseguir os módulos **DHT11** — um por nó
-- [ ] LEDs + resistores, protoboard, jumpers e **cabos USB de dados**
-- [ ] Montar o circuito de cada nó conforme [Ligação](#ligação)
+- [x] 2 ESP32, 2 módulos **DHT11**, LEDs + resistores de 330 Ω, protoboards e cabos
+- [x] Circuito dos dois nós montado conforme [Ligação](#ligação)
+- [x] Foto da montagem com os componentes identificados (está no relatório)
+- [ ] Copiar fotos e prints do relatório para `docs/`
+- [x] Preencher a [tabela de nós](#tabela-de-nós) com os MACs
 - [ ] **Etiquetar cada placa** com o ID e o MAC
-- [ ] Preencher a [tabela de nós](#tabela-de-nós)
-- [ ] Foto da montagem com os componentes identificados (vai para o relatório) em `docs/`
-- [ ] Esquemático (Fritzing / Wokwi) em `docs/`
-- [ ] Power banks para os testes de alcance e a demo
+- [ ] Power banks carregados para a demo
 
 ### 2. Ambiente
 
-- [ ] Arduino IDE + core ESP32 **3.x** + bibliotecas em todas as máquinas
-- [ ] Todos conseguem compilar e gravar o `no_mesh_espnow`
+- [x] Arduino IDE 2.3.11 + core ESP32 **3.x** + bibliotecas DHT
+- [x] Compilar e gravar o `no_mesh_espnow` nas duas placas
 
 ### 3. Firmware (código da turma)
 
-O código padronizado já implementa todos os requisitos de software do enunciado;
-falta **validar no nosso hardware**:
+O código padronizado já implementa todos os requisitos de software do enunciado,
+**inclusive a detecção de ID duplicado** — não há código a escrever.
 
 - [ ] Receber o **número do nó** do professor e conferir na lista da turma que não se repete
-- [ ] Trocar o `NODE_ID` provisório (`10-1`) pelo definitivo e gravar
-- [ ] Testar com uma placa só (`MODO_TESTE_SERIAL 1`, tabela acima)
-- [ ] Gravar com `MODO_TESTE_SERIAL 0` para os testes reais e a apresentação
+      (`10-1` é o exemplo do próprio enunciado: risco alto de outra equipe usar o mesmo)
+- [ ] Trocar o `NODE_ID` provisório (`10-1`/`10-2`) pelos definitivos e regravar
+- [x] Testar com uma placa só
+- [ ] Regravar **as duas** com `MODO_TESTE_SERIAL 0` (o 10-1 ainda estava com `1` nos testes)
 
 | Requisito do enunciado                     | Onde está no código                        | Validado? |
 |--------------------------------------------|--------------------------------------------|-----------|
-| ID `turma-número` único                    | `NODE_ID` + trava `ID_CONFIGURADO`          | [ ]       |
-| JSON com ID, contador, temperatura, umidade| `montarEEnviarProprios()`                   | [ ]       |
-| Envio em intervalos regulares + aleatórios | `loop()` passo 3 (`INTERVALO_*`)            | [ ]       |
-| Retransmissão (mesh)                       | `tratarPacote()` + `agendarRetransmissao()` | [ ]       |
-| Bloqueio de duplicadas (anti-eco)          | `jaVista()` + `ttl`                         | [ ]       |
-| ACK para quem transmitiu                   | `enviarAck()` + reenvio no `loop()` passo 4 | [ ]       |
-| Evitar IDs duplicados                      | Alerta em `tratarPacote()` + LED            | [ ]       |
-| Detecção de nó que parou                   | `checarNosParados()` + tabela `REDE`        | [ ]       |
-| Economia de energia                        | `setCpuFrequencyMhz(80)` + `btStop()`       | [ ]       |
-| LED de transmissão                         | `piscarLED()` (não bloqueante)              | [ ]       |
+| ID `turma-número` único                    | `NODE_ID` + trava `ID_CONFIGURADO`          | [x] (IDs provisórios) |
+| JSON com ID, contador, temperatura, umidade| `montarEEnviarProprios()`                   | [x]       |
+| Envio em intervalos regulares + aleatórios | `loop()` passo 3 (`INTERVALO_*`)            | [x]       |
+| Retransmissão (mesh)                       | `tratarPacote()` + `agendarRetransmissao()` | [x] 1 salto; multi-salto na aula |
+| Bloqueio de duplicadas (anti-eco)          | `jaVista()` + `ttl`                         | [x]       |
+| ACK para quem transmitiu                   | `enviarAck()` + reenvio no `loop()` passo 4 | [x]       |
+| Evitar IDs duplicados                      | Alerta em `tratarPacote()` + LED            | [ ] testar na aula |
+| Detecção de nó que parou                   | `checarNosParados()` + tabela `REDE`        | [x]       |
+| Economia de energia                        | `setCpuFrequencyMhz(80)` + `btStop()`       | [x]       |
+| LED de transmissão                         | `piscarLED()` (não bloqueante)              | [x]       |
 
 ### 4. Atividades práticas do enunciado
 
-- [ ] **Atividade 1:** um ESP32 transmite, outro recebe, mensagens no Serial Monitor (print)
-- [ ] **Atividade 2:** prints dos **dois** Monitores lado a lado mostrando **MACs** e ACK
-- [ ] 3 placas em linha (A ↔ B ↔ C, A fora do alcance de C): mensagens chegando com **saltos = 2**
-- [ ] Verificar `[ECO]` aparecendo (duplicadas não são retransmitidas)
-- [ ] Desligar um nó e verificar o `[ALERTA] ... parou de responder`
+- [x] **Atividade 1:** um ESP32 transmite, outro recebe (10-2 ainda sem sensor recebendo do 10-1)
+- [x] **Atividade 2:** ACK e **MACs** no Serial (Figuras 5 e 6 do relatório)
+- [x] `[ECO]` aparecendo (duplicadas não são retransmitidas)
+- [x] Nó desligado aparece como `OFFLINE` e volta a `online`
+- [ ] 3+ placas em linha: mensagens chegando com **saltos ≥ 2** — **na aula, com as placas da turma**
+- [ ] (Opcional) Investigar o ACK que só chega depois do 1º reenvio
 
 ### 5. Gateway e nuvem
 
-- [ ] Combinar com a turma **quem monta o gateway** e o painel da apresentação
-- [ ] Conta no Adafruit IO + `secrets.h` preenchido (localmente, sem commit)
-- [ ] Testar o `gateway_serial_mqtt` sozinho, colando JSON no Monitor Serial
-- [ ] Testar o gateway completo (ESP32 #1 + #2) e ver os feeds aparecendo
-- [ ] Dashboard com gráficos de temp/umid e o `rede-status` (print para o relatório)
+O gateway e o dashboard do Adafruit IO da turma já foram montados por outra
+pessoa — **não precisamos de conta nem de `secrets.h`**.
+
+- [ ] Na aula: ver os feeds dos nossos IDs no dashboard e tirar print para o relatório
 
 ### 6. Integração com a turma
 
 - [ ] Confirmar a lista de IDs da turma (ninguém repetido)
-- [ ] Todos com `CANAL_WIFI 1` e o mesmo formato de JSON
-- [ ] Confirmar se o **professor transmite no mesmo JSON** — se ele usar outro
-      formato (ex.: struct binária), nossos nós só retransmitem, sem exibir os dados
-- [ ] Teste conjunto com nós de outras equipes antes da demo
+- [x] `CANAL_WIFI 1` e o formato de JSON da turma (código sem alterações)
+- [ ] Teste conjunto com os nós das outras equipes (na aula)
 
-### 7. Entrega
+### 7. Relatório
 
-- [ ] [Testes de alcance](#testes-de-alcance-para-o-relatório) com fotos de cada local
-- [ ] Relatório no modelo da disciplina (Introdução, Materiais e métodos, Sistema,
-      Arquitetura Borda/Nuvem, Resultados, Conclusão, Referências ABNT)
-- [ ] Fotos/vídeo dos nós montados em `docs/`
-- [ ] Roteiro da **demonstração em sala** (quem fala o quê, ordem dos testes) e ensaio
+Antes da aula:
+
+- [ ] Nomes da equipe na capa
+- [ ] Link do repositório no lugar de `[inserir link]`
+- [ ] Seção 3: parágrafo sobre a **detecção de ID duplicado** (ID próprio chegando com
+      `ttl` 5 direto de outro MAC → `[ALERTA]` e LED piscando rápido) — hoje o texto não cita
+- [ ] Seção 3: citar o canal (`CANAL_WIFI 1`) e por que não há light/deep sleep (o nó precisa
+      ficar ouvindo para retransmitir)
+- [ ] Se os IDs mudarem: avisar que `10-1`/`10-2` foram provisórios nos testes iniciais
+
+Depois da aula:
+
+- [ ] Resultados: prints e um parágrafo sobre o **gateway/dashboard**, a **retransmissão
+      com saltos ≥ 2** e o **alerta de ID duplicado**
+- [ ] Apagar “não foi testada nas duas placas desta equipe” e tirar “apenas dois nós” e
+      “ausência de teste do gateway” das limitações da conclusão
+- [ ] Atualizar o sumário (Ctrl+A, F9) e exportar
+
+### 8. Apresentação
+
+- [ ] Ensaiar o [roteiro da demonstração](#roteiro-da-demonstração)
 
 ### Tabela de nós
 
 | ID     | Responsável | MAC address         | Sensor | Papel   |
 |--------|-------------|---------------------|--------|---------|
-| `10-1` *(provisório)* |  | `__:__:__:__:__:__` | DHT11  | Nó      |
-| `10-?` |             | `__:__:__:__:__:__` | DHT11  | Nó      |
+| `10-1` *(provisório)* |  | `4C:C3:82:E5:18:38` | DHT11  | Nó      |
+| `10-2` *(provisório)* |  | `38:3E:51:6F:EC:40` | DHT11  | Nó      |
+
+---
+
+## Roteiro da demonstração
+
+**Antes de sair de casa:** IDs definitivos gravados, `MODO_TESTE_SERIAL 0` nas duas
+placas, teste rápido com as duas juntas, power banks carregados, notebook com a IDE e
+o sketch abertos, Serial Monitor em 115200.
+
+1. **Montagem (1 min)** — ESP32, DHT11 no GPIO 4, LED no GPIO 2 com 330 Ω; dizer os IDs
+   no formato turma-número.
+2. **Nó sozinho** — `[ENVIO]` com o JSON (`id`, `cont`, `temp`, `umid`, `ttl`), contador
+   subindo, LED piscando, intervalo de 10–15 s; sem vizinho → `Nenhum ACK` e reenvio.
+3. **Dois nós** — ligar o segundo: `[RECEBIDO]`, `[ACK] ... confirmou` com o MAC,
+   `[ECO] ... descartada` (critério “bloqueio de duplicadas”), `[RETRANSMITIDO]` com
+   `ttl` 5 → 4, tabela `REDE`.
+4. **Rede da turma** — juntar às placas das outras equipes: outros IDs na tabela; afastar
+   um nó e mostrar **saltos ≥ 2**. **Print.**
+5. **Gateway** — nossos feeds (`<id>-temp`, `<id>-umid`) no dashboard da turma. **Print.**
+6. **Falha** — desligar um nó, esperar ~45 s: `[ALERTA] ... parou de responder` e
+   `OFFLINE` (e o `rede-status` no dashboard); religar → `voltou a responder`.
+7. **ID duplicado** — regravar uma placa com o ID da outra: a que ficou intacta mostra
+   `[ALERTA] OUTRO no esta usando o ID ...` com o MAC da outra e o LED pisca rápido.
+   Regravar com o ID certo. **Print.** Plano B se faltar tempo: placa com
+   `MODO_TESTE_SERIAL 1` e digitar `dup`.
+8. **Fechamento (1 min)** — economia de energia (80 MHz, Bluetooth desligado),
+   resultados de alcance, limitações (atraso do ACK) e próximos passos.
 
 ---
 
@@ -360,24 +404,15 @@ power bank e outra no notebook. Em cada distância, esperar **duas tabelas REDE*
 a distância limite. Por volta de −50 dBm o sinal é forte; abaixo de −85 dBm
 começam as perdas. Tirem foto de cada local.
 
-**Teste 1 — linha reta, sem obstáculos**
+**Resultados obtidos** (recebidos pelo nó 10-2; distâncias aproximadas — ver relatório):
 
-| Distância | RSSI (dBm) | Perdidas | Recebidas / enviadas | Observações |
-|-----------|------------|----------|----------------------|-------------|
-| 5 m       |            |          |                      |             |
-| 10 m      |            |          |                      |             |
-| 20 m      |            |          |                      |             |
-| 30 m      |            |          |                      |             |
-| Limite: ____ m |       |          |                      |             |
+| Teste | Condição                                         | RSSI (dBm)  | Perdidas | Status |
+|-------|--------------------------------------------------|-------------|----------|--------|
+| Referência | Lado a lado                                 | −33 a −18   | 0        | online |
+| 1: linha reta | Cerca de 5 m                             | −83 a −75   | 0        | online |
+| 2: obstáculo | Cerca de 7 m, fora do quarto e depois de uma sala | −97 a −92 | 1 | online |
 
-**Teste 2 — com obstáculo**
-
-| Obstáculo                     | Distância | RSSI (dBm) | Perdidas | Saltos | Observações |
-|-------------------------------|-----------|------------|----------|--------|-------------|
-| Porta fechada                 |           |            |          |        |             |
-| Parede                        |           |            |          |        |             |
-| Pessoas no caminho            |           |            |          |        |             |
-| Com 3ª placa como repetidor   |           |            |          |        |             |
+- [ ] (Opcional) Repetir em distâncias medidas e com uma 3ª placa como repetidor
 
 ## Critérios de avaliação
 
