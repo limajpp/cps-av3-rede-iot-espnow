@@ -302,8 +302,6 @@ começam as perdas. Tirem foto de cada local.
 | 1: linha reta | Cerca de 5 m                             | −83 a −75   | 0        | online |
 | 2: obstáculo | Cerca de 7 m, fora do quarto e depois de uma sala | −97 a −92 | 1 | online |
 
-- [ ] (Opcional) Repetir em distâncias medidas e com uma 3ª placa como repetidor
-
 ## Critérios de avaliação
 
 - Implementação correta do protocolo **ESP-NOW** e comunicação entre os nós
